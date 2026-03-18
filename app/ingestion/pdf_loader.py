@@ -1,19 +1,24 @@
+import os
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
-from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_community.vectorstores import FAISS
-
+from langchain_fireworks import FireworksEmbeddings
 
 def process_pdf(pdf_path):
     loader = PyPDFLoader(pdf_path)
     docs = loader.load()
+
     splitter = RecursiveCharacterTextSplitter(
-        chunk_size=1000,
-        chunk_overlap=200
+        chunk_size=500,
+        chunk_overlap=100
     )
     chunks = splitter.split_documents(docs)
-    embeddings = HuggingFaceEmbeddings(
-        model_name="sentence-transformers/all-MiniLM-L6-v2"
+
+    embeddings = FireworksEmbeddings(
+        model="nomic-ai/nomic-embed-text-v1",
+        fireworks_api_key=os.getenv("FIREWORKS_API_KEY")
     )
+
     vector_store = FAISS.from_documents(chunks, embeddings)
+
     return vector_store
